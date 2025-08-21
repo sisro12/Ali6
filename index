@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield - Advanced Threat Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a112a; /* Dark mauve background */
+            color: #f0e8ff;
+        }
+        .cyber-glow {
+            text-shadow: 0 0 8px rgba(224, 176, 255, 0.7), 0 0 12px rgba(224, 176, 255, 0.5);
+        }
+        .btn-cyber {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(199, 146, 234, 0.4), inset 0 0 5px rgba(199, 146, 234, 0.3);
+            border: 1px solid rgba(224, 176, 255, 0.6);
+        }
+        .btn-cyber:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(224, 176, 255, 0.7), inset 0 0 10px rgba(224, 176, 255, 0.5);
+        }
+        .btn-cyber:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .glass-card {
+            background: rgba(46, 30, 69, 0.6); /* Mauve-tinted glass */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(224, 176, 255, 0.2);
+            border-radius: 16px;
+        }
+        .file-drop-zone {
+            border: 2px dashed rgba(224, 176, 255, 0.4);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .file-drop-zone.dragover {
+            background-color: rgba(224, 176, 255, 0.1);
+            border-color: rgba(224, 176, 255, 0.8);
+        }
+        .result-safe { color: #4dd0e1; text-shadow: 0 0 5px #4dd0e1; } /* Viridian for safe */
+        .result-danger { color: #ff6b81; text-shadow: 0 0 5px #ff6b81; } /* Pinkish-red for danger */
+        .result-info { color: #a0a0a0; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative">
+    <!-- Background Glow Effect -->
+    <div class="absolute top-0 left-0 w-full h-full bg-cover bg-center" style="background-image: radial-gradient(circle at 25% 30%, rgba(199, 146, 234, 0.25) 0%, transparent 40%), radial-gradient(circle at 75% 70%, rgba(77, 208, 225, 0.2) 0%, transparent 40%);"></div>
+
+    <main class="w-full max-w-4xl mx-auto z-10">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-black text-white cyber-glow">CyberShield</h1>
+            <p class="text-purple-300 mt-2 text-lg">Powered by VirusTotal</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- URL Scanner -->
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex items-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>
+                    <h2 class="text-2xl font-bold ml-3 text-white">Scan URL</h2>
+                </div>
+                <div class="space-y-4">
+                    <input id="url-input" type="text" placeholder="https://example.com" class="w-full bg-gray-900/50 border border-purple-500/30 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-purple-400 focus:outline-none transition">
+                    <button id="scan-url-btn" class="w-full btn-cyber bg-purple-500/80 hover:bg-purple-400 text-white font-bold py-3 rounded-lg">
+                        Scan Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- File Scanner -->
+            <div class="glass-card p-6 md:p-8">
+                <div class="flex items-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-300"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                    <h2 class="text-2xl font-bold ml-3 text-white">Scan File</h2>
+                </div>
+                <div id="file-drop-zone" class="file-drop-zone rounded-lg p-8 text-center cursor-pointer">
+                    <input type="file" id="file-input" class="hidden">
+                    <p class="text-purple-300">Drag & drop a file here</p>
+                    <p class="text-gray-500 my-2">or</p>
+                    <button id="browse-file-btn" class="btn-cyber bg-transparent hover:bg-purple-500/20 text-purple-300 font-semibold py-2 px-4 rounded-lg">
+                        Browse File
+                    </button>
+                    <p id="file-name" class="mt-4 text-sm text-white truncate"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Results -->
+        <div id="results-section" class="glass-card p-6 md:p-8 mt-8 text-center hidden">
+            <h3 id="status-text" class="text-2xl font-bold mb-4">Scanning...</h3>
+            <p id="result-text" class="text-xl font-bold mt-4 h-8"></p>
+            <p id="result-details" class="text-md mt-2 h-6 result-info"></p>
+        </div>
+    </main>
+
+    <script>
+        // --- CONFIGURATION ---
+        const VT_API_KEY = '99f4abd63cdc627a072e8f88af1935fa3b958648492fb76c113727725a91fa5b';
+        
+        // IMPORTANT: The VirusTotal API does not allow direct calls from a browser due to a security policy called CORS.
+        // To make this code work for testing, you will need a browser extension that can disable CORS.
+        // Search for "CORS Unblock" or "Allow CORS" in your browser's extension store and enable it.
+        // In a real-world application, you would build your own backend server to handle these API requests securely.
+        const VT_API_URL_BASE = 'https://www.virustotal.com/api/v3/';
+
+        // DOM Elements
+        const urlInput = document.getElementById('url-input');
+        const scanUrlBtn = document.getElementById('scan-url-btn');
+        const fileDropZone = document.getElementById('file-drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const browseFileBtn = document.getElementById('browse-file-btn');
+        const fileNameDisplay = document.getElementById('file-name');
+        const resultsSection = document.getElementById('results-section');
+        const statusText = document.getElementById('status-text');
+        const resultText = document.getElementById('result-text');
+        const resultDetails = document.getElementById('result-details');
+        
+        let isScanning = false;
+
+        // --- UI HELPER FUNCTIONS ---
+
+        function showStatus(message) {
+            resultsSection.classList.remove('hidden');
+            statusText.textContent = message;
+            resultText.textContent = '';
+            resultDetails.textContent = '';
+            resultText.className = 'text-xl font-bold mt-4 h-8';
+        }
+
+        function showResult(positives, total) {
+            statusText.textContent = 'Scan Complete';
+            if (positives > 0) {
+                resultText.textContent = '🚨 Threat Found!';
+                resultText.classList.add('result-danger');
+                resultDetails.textContent = `Detected by ${positives} / ${total} engines.`;
+            } else {
+                resultText.textContent = '✨ No Threats Detected';
+                resultText.classList.add('result-safe');
+                resultDetails.textContent = `Scanned by ${total} engines.`;
+            }
+        }
+        
+        function showError(message) {
+            statusText.textContent = 'Error';
+            resultText.textContent = `❌ ${message}`;
+            resultText.classList.add('result-danger');
+        }
+
+        function setScanningState(scanning) {
+            isScanning = scanning;
+            scanUrlBtn.disabled = scanning;
+            browseFileBtn.disabled = scanning;
+            fileInput.disabled = scanning;
+        }
+
+        // --- API FUNCTIONS ---
+
+        async function scanUrl(urlToScan) {
+            if (isScanning) return;
+            setScanningState(true);
+            showStatus('Submitting URL...');
+
+            try {
+                const urlId = btoa(urlToScan).replace(/=/g, ''); // Base64 encode URL for V3 API
+                const reportUrl = `${VT_API_URL_BASE}urls/${urlId}`;
+
+                const response = await fetch(reportUrl, {
+                    method: 'GET',
+                    headers: { 'x-apikey': VT_API_KEY }
+                });
+
+                if (response.status === 404) {
+                    // If not found, submit for analysis
+                    showStatus('URL not seen before, submitting for analysis...');
+                    const scanUrl = `${VT_API_URL_BASE}urls`;
+                    const scanResponse = await fetch(scanUrl, {
+                        method: 'POST',
+                        headers: {
+                            'x-apikey': VT_API_KEY,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: `url=${encodeURIComponent(urlToScan)}`
+                    });
+                    const scanData = await scanResponse.json();
+                    if (!scanResponse.ok) throw new Error(scanData.error.message || 'Failed to submit URL.');
+                    
+                    pollForResult(scanData.data.id);
+
+                } else if (response.ok) {
+                    const reportData = await response.json();
+                    const stats = reportData.data.attributes.last_analysis_stats;
+                    showResult(stats.malicious + stats.suspicious, stats.harmless + stats.malicious + stats.suspicious + stats.undetected);
+                    setScanningState(false);
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error.message || 'Failed to get URL report.');
+                }
+
+            } catch (err) {
+                console.error("Error during URL scan:", err);
+                showError("Request failed. Is your CORS extension enabled?");
+                setScanningState(false);
+            }
+        }
+        
+        async function scanFile(fileToScan) {
+            if (isScanning) return;
+            setScanningState(true);
+            showStatus(`Uploading ${fileToScan.name}...`);
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileToScan);
+
+                const response = await fetch(`${VT_API_URL_BASE}files`, {
+                    method: 'POST',
+                    headers: { 'x-apikey': VT_API_KEY },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error.message || 'Failed to upload file.');
+
+                showStatus('Analyzing report...');
+                pollForResult(data.data.id);
+                
+            } catch (err) {
+                console.error("Error during File scan:", err);
+                showError("Request failed. Is your CORS extension enabled?");
+                setScanningState(false);
+            }
+        }
+
+        async function pollForResult(analysisId) {
+            let attempts = 0;
+            const maxAttempts = 10;
+            const interval = 15000; // 15 seconds
+
+            const intervalId = setInterval(async () => {
+                try {
+                    if (attempts >= maxAttempts) {
+                        clearInterval(intervalId);
+                        throw new Error('Analysis is taking too long.');
+                    }
+                    
+                    const response = await fetch(`${VT_API_URL_BASE}analyses/${analysisId}`, {
+                        headers: { 'x-apikey': VT_API_KEY }
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error.message || 'Failed to fetch analysis.');
+
+                    if (data.data.attributes.status === 'completed') {
+                        clearInterval(intervalId);
+                        const stats = data.data.attributes.stats;
+                        showResult(stats.malicious + stats.suspicious, stats.harmless + stats.malicious + stats.suspicious + stats.undetected);
+                        setScanningState(false);
+                    } else {
+                        attempts++;
+                        showStatus(`Analyzing... (Attempt ${attempts}/${maxAttempts})`);
+                    }
+                } catch (err) {
+                    clearInterval(intervalId);
+                    console.error("Error during polling:", err);
+                    showError(err.message);
+                    setScanningState(false);
+                }
+            }, interval);
+        }
+
+        // --- EVENT LISTENERS ---
+
+        scanUrlBtn.addEventListener('click', () => {
+            const url = urlInput.value.trim();
+            if (url) {
+                scanUrl(url);
+            } else {
+                urlInput.classList.add('border-red-500');
+                setTimeout(() => urlInput.classList.remove('border-red-500'), 1500);
+            }
+        });
+
+        browseFileBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                fileNameDisplay.textContent = file.name;
+                scanFile(file);
+            }
+        });
+
+        fileDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (isScanning) return;
+            fileDropZone.classList.add('dragover');
+        });
+
+        fileDropZone.addEventListener('dragleave', () => {
+            fileDropZone.classList.remove('dragover');
+        });
+
+        fileDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (isScanning) return;
+            fileDropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                fileNameDisplay.textContent = file.name;
+                scanFile(file);
+            }
+        });
+    </script>
+</body>
+</html>
